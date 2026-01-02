@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Test Réseau</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    .box {
+      background: #111;
+      border: 1px solid #333;
+      padding: 14px;
+      border-radius: 4px;
+      margin-bottom: 14px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #1a73e8;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Test Réseau</h1>
+
+  <div class="box">
+    <h3>IP locale</h3>
+    <p id="ip">Lecture…</p>
+  </div>
+
+  <div class="box">
+    <h3>Ping internet</h3>
+    <button onclick="testPing()">Tester</button>
+    <p id="ping"></p>
+  </div>
+
+  <script>
+    // IP locale via WebRTC (méthode compatible Saphi)
+    function getLocalIP() {
+      const pc = new RTCPeerConnection({iceServers:[]});
+      pc.createDataChannel("");
+      pc.createOffer().then(o => pc.setLocalDescription(o));
+
+      pc.onicecandidate = (e) => {
+        if (!e || !e.candidate) return;
+        const ip = e.candidate.candidate.split(" ")[4];
+        document.getElementById("ip").textContent = ip;
+        pc.close();
+      };
+    }
+
+    getLocalIP();
+
+    // Test ping simple
+    function testPing() {
+      const start = performance.now();
+      fetch("https://www.google.com", {mode:"no-cors"})
+        .then(() => {
+          const end = performance.now();
+          document.getElementById("ping").textContent =
+            "Ping estimé : " + Math.round(end - start) + " ms";
+        })
+        .catch(() => {
+          document.getElementById("ping").textContent =
+            "Impossible de tester le ping.";
+        });
+    }
+  </script>
+
+</body>
+</html>
